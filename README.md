@@ -4,7 +4,7 @@ Small PowerShell tools for Windows PCs. One job each. One line to run.
 
 | Tool | Meaning | Changes PC | Runs |
 |---|---|---|---|
-| [etch](#etch) | **E**tch **T**ags **C**omputers' **H**ostnames | No | ![](https://img.shields.io/github/downloads/devinscodex/gtfm/etch-v1.0.0/etch.ps1?label=runs&color=lightgrey) |
+| [etch](#etch) | **E**tch **T**ags **C**omputers' **H**ostnames | No | ![](https://img.shields.io/github/downloads/devinscodex/gtfm/etch-v2.0.0/etch.ps1?label=runs&color=lightgrey) |
 | [shed](#shed) (pre-release) | **S**hed **H**elps **E**mpty **D**isks | Yes, after `y` | ![](https://img.shields.io/github/downloads/devinscodex/gtfm/shed-v0.9.0/shed.ps1?label=runs&color=lightgrey) |
 
 ## Rules
@@ -21,29 +21,32 @@ Small PowerShell tools for Windows PCs. One job each. One line to run.
 ## etch
 
 Prints a stable, readable name for this PC. Never renames. Same PC, same name,
-also after a Windows reinstall. [Read etch.ps1](https://raw.githubusercontent.com/devinscodex/gtfm/etch-v1.0.0/etch.ps1)
+also after a Windows reinstall.
 
-    irm https://github.com/devinscodex/gtfm/releases/download/etch-v1.0.0/etch.ps1 | iex
+    irm https://github.com/devinscodex/gtfm/releases/download/etch-v2.0.0/etch.ps1 | iex
 
-Name = TYPE MAKER RAM DISK - SIGNATURE. Example: `DSKASR6B-9SGCGT`.
+[Read the script first](https://raw.githubusercontent.com/devinscodex/gtfm/etch-v2.0.0/etch.ps1)
+
+A name has four parts: type, RAM, disk and signature (14-15 characters total,
+within the Windows 15-character NetBIOS limit). For example, `desktop-6B9SGCG`
+is a desktop, 64 GB RAM, 2 TB disk, signature `9SGCG`.
 
 | Part | Meaning |
 |---|---|
-| TYPE | `DSK` desktop, `LAP` laptop, `TAB` tablet, `AIO` all-in-one, `MIN` mini PC, `SRV` server, `VIR` virtual machine |
-| MAKER | `DEL` Dell, `HPI` HP, `LEN` Lenovo, `ASU` ASUS, `ASR` ASRock, `ACE` Acer, `MSI`, `GIG` Gigabyte, `MIC` Microsoft, `FRM` Framework, `APL` Apple, `SAM` Samsung, `TOS` Toshiba. Others: first 3 letters. |
-| RAM | Installed RAM as 2^n GB. `4` = 16 GB, `6` = 64 GB, `7` = 128 GB. |
-| DISK | Size of C: as 2^n GB, rounded up. `9` = 512 GB, `A` = 1 TB, `B` = 2 TB. |
-| SIGNATURE | 6 characters of the SHA-256 of the BIOS serial, UUID and board serial. No `I`, `L`, `O`, `U`. |
+| Type | `desktop-` or `laptop-` (laptops, tablets, convertibles, detachables) |
+| RAM | Installed RAM as 2^n GB. `4` = 16 GB, `5` = 32 GB, `6` = 64 GB, `7` = 128 GB. |
+| Disk | Size of C: as 2^n GB, rounded up. `8` = 256 GB, `9` = 512 GB, `A` = 1 TB, `B` = 2 TB. |
+| Signature | 5 characters of the SHA-256 of the BIOS serial, UUID and board serial. No `I`, `L`, `O`, `U`. |
 
-Only the SIGNATURE is unique. Other parts are hints. They go stale after a
-hardware change. The SIGNATURE does not.
+Only the signature is unique. Other parts are hints. They go stale after a
+hardware change. The signature does not.
 
 How it works:
 
 1. Read BIOS serial, UUID, board serial.
 2. Drop junk such as `Default string` or `To Be Filled By O.E.M.`
 3. Hash the good values. If none are good, use the MAC of the first network card.
-4. Write the first 30 bits as 6 characters.
+4. Write 25 bits as 5 characters.
 5. Ask the network if the name is in use. A hit means a clone or duplicate.
 
 Output line 2 names the sources. `BIOS+UUID+Board` is best. `MAC` means no good
@@ -51,10 +54,10 @@ serial. Check twice.
 
 Limits:
 
-- Chance of a random duplicate: 0.047% at 1,000 PCs, 1.2% at 5,000.
+- Chance of a random duplicate: 0.37% at 500 PCs, 1.5% at 1,000.
 - Cloned images are the real risk. A clone has the same serial and the same
   name. The duplicate check sees it only while both PCs are online.
-- RAM and DISK round to a power of two. Soldered RAM and virtual disks can
+- RAM and disk round to a power of two. Soldered RAM and virtual disks can
   report odd sizes.
 - To apply a name, run `Rename-Computer -NewName "<name>" -Force` in an
   elevated shell. Then restart.
@@ -65,12 +68,13 @@ Limits:
 Frees disk space the Windows way. **Pre-release.** The file-clearing code ran
 on test files. The restore point and DISM steps have not yet run end to end on
 a full PC. Read the plan before you answer `y`.
-[Read shed.ps1](https://raw.githubusercontent.com/devinscodex/gtfm/shed-v0.9.0/shed.ps1)
 
 Open an elevated PowerShell. Any user can see the plan. Only an administrator
 can remove.
 
     irm https://github.com/devinscodex/gtfm/releases/download/shed-v0.9.0/shed.ps1 | iex
+
+[Read the script first](https://raw.githubusercontent.com/devinscodex/gtfm/shed-v0.9.0/shed.ps1)
 
 Steps:
 
